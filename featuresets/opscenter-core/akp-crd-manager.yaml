@@ -1,0 +1,28 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: akp-crd-manager
+  namespace: kubeops
+  labels:
+    app.kubernetes.io/component: akp-crd-manager
+spec:
+  interval: 5m
+  timeout: 30m
+  releaseName: akp-crd-manager
+  targetNamespace: kubeops
+  storageNamespace: kubeops
+  chart:
+    spec:
+      chart: akp-crd-manager
+      version: "v2026.11.15"
+      sourceRef:
+        kind: HelmRepository
+        name: appscode-charts-oci
+        namespace: kubeops
+  install:
+    createNamespace: true
+    remediation:
+      retries: -1
+  upgrade:
+    remediation:
+      retries: -1
