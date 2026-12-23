@@ -1,0 +1,48 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: service-vault
+  namespace: kubeops
+  labels:
+    app.kubernetes.io/component: service-vault
+spec:
+  interval: 5m
+  timeout: 30m
+  releaseName: service-vault
+  targetNamespace: ace
+  storageNamespace: ace
+  chart:
+    spec:
+      chart: service-vault
+      version: "v2026.11.15"
+      sourceRef:
+        kind: HelmRepository
+        name: appscode-charts-oci
+        namespace: kubeops
+  # The kubevault Feature, which this one requires, owns the KubeVault CRDs. The chart carries copies of three of them,
+  # and replacing newer ones with those would drop their fields.
+  install:
+    createNamespace: true
+    crds: Skip
+    remediation:
+      retries: -1
+  upgrade:
+    crds: Skip
+    remediation:
+      retries: -1
+  values:
+    # The cluster's own Vault, VaultServer ace/vault: no relay to an OCM cluster set, no gateway, no PKI issuer, and no
+    # second KubeVault operator (the kubevault Feature installs it). It makes its own CA.
+    vaultServer:
+      name: vault
+      tls:
+        caSecretName: vault-ca
+        createCA: true
+      relay:
+        clusterSet: ""
+    gateway:
+      enabled: false
+    pkiIssuer:
+      enabled: false
+    kubevault:
+      enabled: false
