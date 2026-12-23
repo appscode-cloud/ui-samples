@@ -19,13 +19,15 @@ spec:
         kind: HelmRepository
         name: appscode-charts-oci
         namespace: kubeops
+  # The kubevault Feature, which this one requires, owns the KubeVault CRDs. The chart carries copies of three of them,
+  # and replacing newer ones with those would drop their fields.
   install:
     createNamespace: true
-    crds: CreateReplace
+    crds: Skip
     remediation:
       retries: -1
   upgrade:
-    crds: CreateReplace
+    crds: Skip
     remediation:
       retries: -1
   values:
